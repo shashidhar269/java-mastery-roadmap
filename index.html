@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java → Spring Boot Mastery Roadmap Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .hero {
+      background: rgba(17,24,39,.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.3);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .subtitle { color: var(--muted); line-height: 1.5; }
+    .progress-wrap {
+      margin-top: 22px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 28px;
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width .3s ease;
+    }
+    .progress-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 1px 2px black;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .metric {
+      background: rgba(31,41,55,.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .metric .label { color: var(--muted); font-size: 13px; }
+    .metric .value { font-size: 24px; font-weight: bold; margin-top: 4px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 180px 180px 180px;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    input, select, button, textarea {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #020617;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: #1e293b;
+    }
+    button:hover { background: #334155; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .phase {
+      background: rgba(17,24,39,.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px;
+      cursor: pointer;
+      background: rgba(30,41,59,.7);
+    }
+    .phase-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .phase-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .phase-body {
+      display: none;
+      padding: 14px 18px 18px;
+    }
+    .phase.open .phase-body { display: block; }
+    .topic {
+      margin: 14px 0;
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+    }
+    .topic-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #e0f2fe;
+    }
+    .task {
+      display: grid;
+      grid-template-columns: 30px 1fr 110px 110px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(51,65,85,.5);
+    }
+    .task:last-child { border-bottom: 0; }
+    .task-title { line-height: 1.35; }
+    .badge {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .priority-high { color: #fecaca; border-color: #7f1d1d; }
+    .priority-medium { color: #fde68a; border-color: #92400e; }
+    .priority-core { color: #bfdbfe; border-color: #1d4ed8; }
+    .type-project { color: #bbf7d0; border-color: #166534; }
+    .completed .task-title { text-decoration: line-through; color: #94a3b8; }
+    .notes {
+      margin-top: 18px;
+      background: rgba(17,24,39,.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .notes textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+    }
+    .small { font-size: 12px; color: var(--muted); }
+    @media (max-width: 800px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr; }
+      .task { grid-template-columns: 30px 1fr; }
+      .task .badge { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Java → Spring Boot Mastery Roadmap Tracker</h1>
+      <div class="subtitle">
+        Track your journey from Java foundations to Spring Boot, SQL, DSA, microservices, Kafka, Docker/Kubernetes, and system design.
+        Your progress is saved in this browser using local storage.
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+        <div id="progressLabel" class="progress-label">0%</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="label">Total Items</div><div id="totalCount" class="value">0</div></div>
+        <div class="metric"><div class="label">Completed</div><div id="completedCount" class="value">0</div></div>
+        <div class="metric"><div class="label">Remaining</div><div id="remainingCount" class="value">0</div></div>
+        <div class="metric"><div class="label">Projects</div><div id="projectCount" class="value">0</div></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input id="searchInput" type="text" placeholder="Search phase, topic, subtopic, project..." />
+      <select id="phaseFilter"><option value="">All phases</option></select>
+      <select id="typeFilter">
+        <option value="">All types</option>
+        <option value="Topic">Topic</option>
+        <option value="Practice">Practice</option>
+        <option value="Project">Project</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">All status</option>
+        <option value="completed">Completed</option>
+        <option value="pending">Pending</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="expandAll">Expand all</button>
+      <button type="button" id="collapseAll">Collapse all</button>
+      <button type="button" id="exportProgress">Export progress</button>
+      <button type="button" id="resetProgress">Reset progress</button>
+    </div>
+
+    <main id="roadmap"></main>
+
+    <section class="notes">
+      <h2>Personal Notes</h2>
+      <p class="small">Use this for weekly reflections, weak areas, interview notes, or reminders.</p>
+      <textarea id="notesBox" placeholder="Example: I need more practice with references, HashMap internals, and writing code from scratch..."></textarea>
+    </section>
+  </div>
+
+  <script>
+    const ROADMAP = [{"id": 1, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Variables vs Values", "type": "Topic", "project": "", "priority": "Core"}, {"id": 2, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Stack vs Heap", "type": "Topic", "project": "", "priority": "Core"}, {"id": 3, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Objects and References", "type": "Topic", "project": "", "priority": "Core"}, {"id": 4, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Method Calls and Call Stack", "type": "Topic", "project": "", "priority": "Core"}, {"id": 5, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Constructor Execution", "type": "Topic", "project": "", "priority": "Core"}, {"id": 6, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "this keyword", "type": "Topic", "project": "", "priority": "Core"}, {"id": 7, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "super keyword", "type": "Topic", "project": "", "priority": "Core"}, {"id": 8, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Pass-by-value behavior", "type": "Topic", "project": "", "priority": "Core"}, {"id": 9, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Garbage Collection", "type": "Topic", "project": "", "priority": "Core"}, {"id": 10, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Execution Flow & Memory", "subtopic": "Debugging with Breakpoints", "type": "Topic", "project": "", "priority": "Core"}, {"id": 11, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Practice", "subtopic": "Predict output for object/reference problems", "type": "Practice", "project": "", "priority": "High"}, {"id": 12, "phase": "Phase 0 - Developer Thinking Foundation", "topic": "Project", "subtopic": "Mini Memory Visualizer Console Exercises", "type": "Project", "project": "Memory Visualizer Exercises", "priority": "High"}, {"id": 13, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "JDK/JRE/JVM", "type": "Topic", "project": "", "priority": "Core"}, {"id": 14, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "Variables and Data Types", "type": "Topic", "project": "", "priority": "Core"}, {"id": 15, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "Operators", "type": "Topic", "project": "", "priority": "Core"}, {"id": 16, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "Type Casting", "type": "Topic", "project": "", "priority": "Core"}, {"id": 17, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "Input/Output", "type": "Topic", "project": "", "priority": "Core"}, {"id": 18, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "if-else", "type": "Topic", "project": "", "priority": "Core"}, {"id": 19, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "switch", "type": "Topic", "project": "", "priority": "Core"}, {"id": 20, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "for loop", "type": "Topic", "project": "", "priority": "Core"}, {"id": 21, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "while/do-while", "type": "Topic", "project": "", "priority": "Core"}, {"id": 22, "phase": "Phase 1 - Java Fundamentals", "topic": "Java Fundamentals", "subtopic": "break/continue", "type": "Topic", "project": "", "priority": "Core"}, {"id": 23, "phase": "Phase 1 - Java Fundamentals", "topic": "Strings", "subtopic": "String immutability", "type": "Topic", "project": "", "priority": "Core"}, {"id": 24, "phase": "Phase 1 - Java Fundamentals", "topic": "Strings", "subtopic": "String Pool", "type": "Topic", "project": "", "priority": "Core"}, {"id": 25, "phase": "Phase 1 - Java Fundamentals", "topic": "Strings", "subtopic": "StringBuilder", "type": "Topic", "project": "", "priority": "Core"}, {"id": 26, "phase": "Phase 1 - Java Fundamentals", "topic": "Strings", "subtopic": "StringBuffer basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 27, "phase": "Phase 1 - Java Fundamentals", "topic": "Strings", "subtopic": "Common String methods", "type": "Topic", "project": "", "priority": "Core"}, {"id": 28, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "1D Arrays", "type": "Topic", "project": "", "priority": "Core"}, {"id": 29, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "2D Arrays", "type": "Topic", "project": "", "priority": "Core"}, {"id": 30, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "Array of Objects", "type": "Topic", "project": "", "priority": "Core"}, {"id": 31, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "Methods", "type": "Topic", "project": "", "priority": "Core"}, {"id": 32, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "Method Overloading", "type": "Topic", "project": "", "priority": "Core"}, {"id": 33, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "Varargs", "type": "Topic", "project": "", "priority": "Core"}, {"id": 34, "phase": "Phase 1 - Java Fundamentals", "topic": "Arrays & Methods", "subtopic": "Recursion Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 35, "phase": "Phase 1 - Java Fundamentals", "topic": "Projects", "subtopic": "ATM Console App", "type": "Project", "project": "ATM Console App", "priority": "High"}, {"id": 36, "phase": "Phase 1 - Java Fundamentals", "topic": "Projects", "subtopic": "Library Console App", "type": "Project", "project": "Library Console App", "priority": "High"}, {"id": 37, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Basics", "subtopic": "Classes and Objects", "type": "Topic", "project": "", "priority": "Core"}, {"id": 38, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Basics", "subtopic": "Constructors", "type": "Topic", "project": "", "priority": "Core"}, {"id": 39, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Basics", "subtopic": "Encapsulation", "type": "Topic", "project": "", "priority": "Core"}, {"id": 40, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Basics", "subtopic": "Access Modifiers", "type": "Topic", "project": "", "priority": "Core"}, {"id": 41, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Basics", "subtopic": "Packages", "type": "Topic", "project": "", "priority": "Core"}, {"id": 42, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Inheritance", "type": "Topic", "project": "", "priority": "Core"}, {"id": 43, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Method Overriding", "type": "Topic", "project": "", "priority": "Core"}, {"id": 44, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Polymorphism", "type": "Topic", "project": "", "priority": "Core"}, {"id": 45, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Dynamic Dispatch", "type": "Topic", "project": "", "priority": "Core"}, {"id": 46, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Abstract Classes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 47, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Core", "subtopic": "Interfaces", "type": "Topic", "project": "", "priority": "Core"}, {"id": 48, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "Object class", "type": "Topic", "project": "", "priority": "Core"}, {"id": 49, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "equals", "type": "Topic", "project": "", "priority": "Core"}, {"id": 50, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "hashCode", "type": "Topic", "project": "", "priority": "Core"}, {"id": 51, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "toString", "type": "Topic", "project": "", "priority": "Core"}, {"id": 52, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "Composition", "type": "Topic", "project": "", "priority": "Core"}, {"id": 53, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "Association", "type": "Topic", "project": "", "priority": "Core"}, {"id": 54, "phase": "Phase 2 - OOP Mastery", "topic": "OOP Advanced", "subtopic": "Aggregation", "type": "Topic", "project": "", "priority": "Core"}, {"id": 55, "phase": "Phase 2 - OOP Mastery", "topic": "SOLID", "subtopic": "Single Responsibility", "type": "Topic", "project": "", "priority": "Core"}, {"id": 56, "phase": "Phase 2 - OOP Mastery", "topic": "SOLID", "subtopic": "Open Closed", "type": "Topic", "project": "", "priority": "Core"}, {"id": 57, "phase": "Phase 2 - OOP Mastery", "topic": "SOLID", "subtopic": "Liskov Substitution", "type": "Topic", "project": "", "priority": "Core"}, {"id": 58, "phase": "Phase 2 - OOP Mastery", "topic": "SOLID", "subtopic": "Interface Segregation", "type": "Topic", "project": "", "priority": "Core"}, {"id": 59, "phase": "Phase 2 - OOP Mastery", "topic": "SOLID", "subtopic": "Dependency Inversion", "type": "Topic", "project": "", "priority": "Core"}, {"id": 60, "phase": "Phase 2 - OOP Mastery", "topic": "Projects", "subtopic": "Banking System OOP Project", "type": "Project", "project": "Banking System", "priority": "High"}, {"id": 61, "phase": "Phase 2 - OOP Mastery", "topic": "Projects", "subtopic": "Shopping Cart OOP Project", "type": "Project", "project": "Shopping Cart", "priority": "High"}, {"id": 62, "phase": "Phase 3 - Collections Mastery", "topic": "Generics", "subtopic": "Generic Classes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 63, "phase": "Phase 3 - Collections Mastery", "topic": "Generics", "subtopic": "Generic Methods", "type": "Topic", "project": "", "priority": "Core"}, {"id": 64, "phase": "Phase 3 - Collections Mastery", "topic": "Generics", "subtopic": "Bounded Types", "type": "Topic", "project": "", "priority": "Core"}, {"id": 65, "phase": "Phase 3 - Collections Mastery", "topic": "Generics", "subtopic": "Wildcards", "type": "Topic", "project": "", "priority": "Core"}, {"id": 66, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "Collections Hierarchy", "type": "Topic", "project": "", "priority": "Core"}, {"id": 67, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "ArrayList", "type": "Topic", "project": "", "priority": "Core"}, {"id": 68, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "LinkedList", "type": "Topic", "project": "", "priority": "Core"}, {"id": 69, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "HashSet", "type": "Topic", "project": "", "priority": "Core"}, {"id": 70, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "LinkedHashSet", "type": "Topic", "project": "", "priority": "Core"}, {"id": 71, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "TreeSet", "type": "Topic", "project": "", "priority": "Core"}, {"id": 72, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "HashMap", "type": "Topic", "project": "", "priority": "Core"}, {"id": 73, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "LinkedHashMap", "type": "Topic", "project": "", "priority": "Core"}, {"id": 74, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "TreeMap", "type": "Topic", "project": "", "priority": "Core"}, {"id": 75, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "Queue", "type": "Topic", "project": "", "priority": "Core"}, {"id": 76, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "Deque", "type": "Topic", "project": "", "priority": "Core"}, {"id": 77, "phase": "Phase 3 - Collections Mastery", "topic": "Collections", "subtopic": "PriorityQueue", "type": "Topic", "project": "", "priority": "Core"}, {"id": 78, "phase": "Phase 3 - Collections Mastery", "topic": "Collection Utilities", "subtopic": "Iterator", "type": "Topic", "project": "", "priority": "Core"}, {"id": 79, "phase": "Phase 3 - Collections Mastery", "topic": "Collection Utilities", "subtopic": "Comparable", "type": "Topic", "project": "", "priority": "Core"}, {"id": 80, "phase": "Phase 3 - Collections Mastery", "topic": "Collection Utilities", "subtopic": "Comparator", "type": "Topic", "project": "", "priority": "Core"}, {"id": 81, "phase": "Phase 3 - Collections Mastery", "topic": "Collection Utilities", "subtopic": "Collections class", "type": "Topic", "project": "", "priority": "Core"}, {"id": 82, "phase": "Phase 3 - Collections Mastery", "topic": "Collection Utilities", "subtopic": "Time Complexity", "type": "Topic", "project": "", "priority": "Core"}, {"id": 83, "phase": "Phase 3 - Collections Mastery", "topic": "Projects", "subtopic": "Student Grade Tracker using Collections", "type": "Project", "project": "Student Grade Tracker", "priority": "High"}, {"id": 84, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Lambda Expressions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 85, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Functional Interfaces", "type": "Topic", "project": "", "priority": "Core"}, {"id": 86, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Method References", "type": "Topic", "project": "", "priority": "Core"}, {"id": 87, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Streams map/filter", "type": "Topic", "project": "", "priority": "Core"}, {"id": 88, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Streams reduce/collect", "type": "Topic", "project": "", "priority": "Core"}, {"id": 89, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Optional", "type": "Topic", "project": "", "priority": "Core"}, {"id": 90, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Java 8+", "subtopic": "Date Time API", "type": "Topic", "project": "", "priority": "Core"}, {"id": 91, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Modern Java", "subtopic": "Records", "type": "Topic", "project": "", "priority": "Core"}, {"id": 92, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Modern Java", "subtopic": "Sealed Classes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 93, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Modern Java", "subtopic": "Pattern Matching Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 94, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Modern Java", "subtopic": "Text Blocks", "type": "Topic", "project": "", "priority": "Core"}, {"id": 95, "phase": "Phase 4 - Java 8 and Modern Java", "topic": "Projects", "subtopic": "Employee Analytics using Streams", "type": "Project", "project": "Employee Analytics", "priority": "Medium"}, {"id": 96, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "RDBMS Concepts", "type": "Topic", "project": "", "priority": "Core"}, {"id": 97, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "Primary Key", "type": "Topic", "project": "", "priority": "Core"}, {"id": 98, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "Foreign Key", "type": "Topic", "project": "", "priority": "Core"}, {"id": 99, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "SELECT", "type": "Topic", "project": "", "priority": "Core"}, {"id": 100, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "WHERE", "type": "Topic", "project": "", "priority": "Core"}, {"id": 101, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "ORDER BY", "type": "Topic", "project": "", "priority": "Core"}, {"id": 102, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "LIMIT", "type": "Topic", "project": "", "priority": "Core"}, {"id": 103, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "INSERT", "type": "Topic", "project": "", "priority": "Core"}, {"id": 104, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "UPDATE", "type": "Topic", "project": "", "priority": "Core"}, {"id": 105, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Basics", "subtopic": "DELETE", "type": "Topic", "project": "", "priority": "Core"}, {"id": 106, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "GROUP BY", "type": "Topic", "project": "", "priority": "Core"}, {"id": 107, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "HAVING", "type": "Topic", "project": "", "priority": "Core"}, {"id": 108, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "INNER JOIN", "type": "Topic", "project": "", "priority": "Core"}, {"id": 109, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "LEFT JOIN", "type": "Topic", "project": "", "priority": "Core"}, {"id": 110, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "RIGHT JOIN", "type": "Topic", "project": "", "priority": "Core"}, {"id": 111, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "FULL JOIN", "type": "Topic", "project": "", "priority": "Core"}, {"id": 112, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "Self Join", "type": "Topic", "project": "", "priority": "Core"}, {"id": 113, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Intermediate", "subtopic": "Subqueries", "type": "Topic", "project": "", "priority": "Core"}, {"id": 114, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "Normalization 1NF-3NF", "type": "Topic", "project": "", "priority": "Core"}, {"id": 115, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "Indexes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 116, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "EXPLAIN", "type": "Topic", "project": "", "priority": "Core"}, {"id": 117, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "Transactions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 118, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "ACID", "type": "Topic", "project": "", "priority": "Core"}, {"id": 119, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "CTEs", "type": "Topic", "project": "", "priority": "Core"}, {"id": 120, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "Window Functions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 121, "phase": "Phase 5 - SQL Mastery", "topic": "SQL Advanced", "subtopic": "Views", "type": "Topic", "project": "", "priority": "Core"}, {"id": 122, "phase": "Phase 5 - SQL Mastery", "topic": "Projects", "subtopic": "E-Commerce Database Schema and Queries", "type": "Project", "project": "E-Commerce DB Project", "priority": "High"}, {"id": 123, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "Logic Basics", "subtopic": "Dry Runs", "type": "Topic", "project": "", "priority": "Core"}, {"id": 124, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "Logic Basics", "subtopic": "Trace Tables", "type": "Topic", "project": "", "priority": "Core"}, {"id": 125, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "Logic Basics", "subtopic": "Predict Output", "type": "Topic", "project": "", "priority": "Core"}, {"id": 126, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "Logic Basics", "subtopic": "Big-O Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 127, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "Arrays", "type": "Topic", "project": "", "priority": "Core"}, {"id": 128, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "Strings", "type": "Topic", "project": "", "priority": "Core"}, {"id": 129, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "HashMap Problems", "type": "Topic", "project": "", "priority": "Core"}, {"id": 130, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "HashSet Problems", "type": "Topic", "project": "", "priority": "Core"}, {"id": 131, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "Stack", "type": "Topic", "project": "", "priority": "Core"}, {"id": 132, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "Queue", "type": "Topic", "project": "", "priority": "Core"}, {"id": 133, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Core", "subtopic": "Linked List", "type": "Topic", "project": "", "priority": "Core"}, {"id": 134, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Two Pointers", "type": "Topic", "project": "", "priority": "Core"}, {"id": 135, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Sliding Window", "type": "Topic", "project": "", "priority": "Core"}, {"id": 136, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Binary Search", "type": "Topic", "project": "", "priority": "Core"}, {"id": 137, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Sorting", "type": "Topic", "project": "", "priority": "Core"}, {"id": 138, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Recursion", "type": "Topic", "project": "", "priority": "Core"}, {"id": 139, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Trees", "type": "Topic", "project": "", "priority": "Core"}, {"id": 140, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Heap", "type": "Topic", "project": "", "priority": "Core"}, {"id": 141, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "Graph Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 142, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "BFS", "type": "Topic", "project": "", "priority": "Core"}, {"id": 143, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "DSA Patterns", "subtopic": "DFS", "type": "Topic", "project": "", "priority": "Core"}, {"id": 144, "phase": "Phase 6 - Logical Thinking and DSA", "topic": "Practice", "subtopic": "Solve 75 targeted Easy/Medium problems", "type": "Practice", "project": "", "priority": "High"}, {"id": 145, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Singleton", "type": "Topic", "project": "", "priority": "Core"}, {"id": 146, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Factory", "type": "Topic", "project": "", "priority": "Core"}, {"id": 147, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Builder", "type": "Topic", "project": "", "priority": "Core"}, {"id": 148, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Strategy", "type": "Topic", "project": "", "priority": "Core"}, {"id": 149, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Observer", "type": "Topic", "project": "", "priority": "Core"}, {"id": 150, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Adapter", "type": "Topic", "project": "", "priority": "Core"}, {"id": 151, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Decorator", "type": "Topic", "project": "", "priority": "Core"}, {"id": 152, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Proxy", "type": "Topic", "project": "", "priority": "Core"}, {"id": 153, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Template Method", "type": "Topic", "project": "", "priority": "Core"}, {"id": 154, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Chain of Responsibility", "type": "Topic", "project": "", "priority": "Core"}, {"id": 155, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Command", "type": "Topic", "project": "", "priority": "Core"}, {"id": 156, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "State", "type": "Topic", "project": "", "priority": "Core"}, {"id": 157, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "Facade", "type": "Topic", "project": "", "priority": "Core"}, {"id": 158, "phase": "Phase 7 - Design Patterns", "topic": "Design Patterns", "subtopic": "MVC", "type": "Topic", "project": "", "priority": "Core"}, {"id": 159, "phase": "Phase 7 - Design Patterns", "topic": "Projects", "subtopic": "Payment Processing Pattern Playground", "type": "Project", "project": "Pattern Playground", "priority": "High"}, {"id": 160, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "IoC", "type": "Topic", "project": "", "priority": "Core"}, {"id": 161, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Dependency Injection", "type": "Topic", "project": "", "priority": "Core"}, {"id": 162, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "ApplicationContext", "type": "Topic", "project": "", "priority": "Core"}, {"id": 163, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Bean Lifecycle", "type": "Topic", "project": "", "priority": "Core"}, {"id": 164, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Component Scan", "type": "Topic", "project": "", "priority": "Core"}, {"id": 165, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "@Component/@Service/@Repository", "type": "Topic", "project": "", "priority": "Core"}, {"id": 166, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "@Autowired", "type": "Topic", "project": "", "priority": "Core"}, {"id": 167, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "@Qualifier", "type": "Topic", "project": "", "priority": "Core"}, {"id": 168, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "@Configuration", "type": "Topic", "project": "", "priority": "Core"}, {"id": 169, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "@Bean", "type": "Topic", "project": "", "priority": "Core"}, {"id": 170, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Bean Scopes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 171, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "AOP", "type": "Topic", "project": "", "priority": "Core"}, {"id": 172, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Transactions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 173, "phase": "Phase 8 - Spring Core", "topic": "Spring Framework", "subtopic": "Spring Proxies", "type": "Topic", "project": "", "priority": "Core"}, {"id": 174, "phase": "Phase 8 - Spring Core", "topic": "Projects", "subtopic": "Spring Core DI Mini Project", "type": "Project", "project": "Spring Core DI App", "priority": "High"}, {"id": 175, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "Spring Initializr", "type": "Topic", "project": "", "priority": "Core"}, {"id": 176, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "Project Structure", "type": "Topic", "project": "", "priority": "Core"}, {"id": 177, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "application.yml", "type": "Topic", "project": "", "priority": "Core"}, {"id": 178, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "Profiles", "type": "Topic", "project": "", "priority": "Core"}, {"id": 179, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "@RestController", "type": "Topic", "project": "", "priority": "Core"}, {"id": 180, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "Request Mappings", "type": "Topic", "project": "", "priority": "Core"}, {"id": 181, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "PathVariable", "type": "Topic", "project": "", "priority": "Core"}, {"id": 182, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "RequestParam", "type": "Topic", "project": "", "priority": "Core"}, {"id": 183, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "RequestBody", "type": "Topic", "project": "", "priority": "Core"}, {"id": 184, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "ResponseEntity", "type": "Topic", "project": "", "priority": "Core"}, {"id": 185, "phase": "Phase 9 - Spring Boot", "topic": "REST APIs", "subtopic": "Status Codes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 186, "phase": "Phase 9 - Spring Boot", "topic": "Architecture", "subtopic": "DTO vs Entity", "type": "Topic", "project": "", "priority": "Core"}, {"id": 187, "phase": "Phase 9 - Spring Boot", "topic": "Architecture", "subtopic": "Controller-Service-Repository", "type": "Topic", "project": "", "priority": "Core"}, {"id": 188, "phase": "Phase 9 - Spring Boot", "topic": "Architecture", "subtopic": "Validation", "type": "Topic", "project": "", "priority": "Core"}, {"id": 189, "phase": "Phase 9 - Spring Boot", "topic": "Architecture", "subtopic": "Global Exception Handling", "type": "Topic", "project": "", "priority": "Core"}, {"id": 190, "phase": "Phase 9 - Spring Boot", "topic": "Architecture", "subtopic": "Swagger", "type": "Topic", "project": "", "priority": "Core"}, {"id": 191, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "JPA", "type": "Topic", "project": "", "priority": "Core"}, {"id": 192, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "Hibernate", "type": "Topic", "project": "", "priority": "Core"}, {"id": 193, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "JpaRepository", "type": "Topic", "project": "", "priority": "Core"}, {"id": 194, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "Entity Relationships", "type": "Topic", "project": "", "priority": "Core"}, {"id": 195, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "JPQL", "type": "Topic", "project": "", "priority": "Core"}, {"id": 196, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "Native Queries", "type": "Topic", "project": "", "priority": "Core"}, {"id": 197, "phase": "Phase 9 - Spring Boot", "topic": "Persistence", "subtopic": "@Transactional", "type": "Topic", "project": "", "priority": "Core"}, {"id": 198, "phase": "Phase 9 - Spring Boot", "topic": "Projects", "subtopic": "CRUD REST API with PostgreSQL", "type": "Project", "project": "CRUD REST API", "priority": "High"}, {"id": 199, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "Authentication", "type": "Topic", "project": "", "priority": "Core"}, {"id": 200, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "Authorization", "type": "Topic", "project": "", "priority": "Core"}, {"id": 201, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "Spring Security Filter Chain", "type": "Topic", "project": "", "priority": "Core"}, {"id": 202, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "Password Encoding", "type": "Topic", "project": "", "priority": "Core"}, {"id": 203, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "Role Based Access", "type": "Topic", "project": "", "priority": "Core"}, {"id": 204, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "JWT Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 205, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "JWT Login Flow", "type": "Topic", "project": "", "priority": "Core"}, {"id": 206, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "CORS", "type": "Topic", "project": "", "priority": "Core"}, {"id": 207, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "CSRF", "type": "Topic", "project": "", "priority": "Core"}, {"id": 208, "phase": "Phase 10 - Spring Security", "topic": "Security", "subtopic": "OAuth2 Intro", "type": "Topic", "project": "", "priority": "Core"}, {"id": 209, "phase": "Phase 10 - Spring Security", "topic": "Projects", "subtopic": "Secure REST API with JWT", "type": "Project", "project": "JWT API", "priority": "High"}, {"id": 210, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "JUnit 5", "type": "Topic", "project": "", "priority": "Core"}, {"id": 211, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "Assertions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 212, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "Mockito", "type": "Topic", "project": "", "priority": "Core"}, {"id": 213, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "Mocking Service Layer", "type": "Topic", "project": "", "priority": "Core"}, {"id": 214, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "@WebMvcTest", "type": "Topic", "project": "", "priority": "Core"}, {"id": 215, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "@DataJpaTest", "type": "Topic", "project": "", "priority": "Core"}, {"id": 216, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "@SpringBootTest", "type": "Topic", "project": "", "priority": "Core"}, {"id": 217, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "Integration Tests", "type": "Topic", "project": "", "priority": "Core"}, {"id": 218, "phase": "Phase 11 - Testing", "topic": "Testing", "subtopic": "TestContainers Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 219, "phase": "Phase 11 - Testing", "topic": "Projects", "subtopic": "Add Tests to CRUD API", "type": "Project", "project": "CRUD API Test Suite", "priority": "High"}, {"id": 220, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Microservice Principles", "type": "Topic", "project": "", "priority": "Core"}, {"id": 221, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "REST Communication", "type": "Topic", "project": "", "priority": "Core"}, {"id": 222, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "OpenFeign", "type": "Topic", "project": "", "priority": "Core"}, {"id": 223, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "API Gateway", "type": "Topic", "project": "", "priority": "Core"}, {"id": 224, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Service Discovery", "type": "Topic", "project": "", "priority": "Core"}, {"id": 225, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Config Server", "type": "Topic", "project": "", "priority": "Core"}, {"id": 226, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Circuit Breaker", "type": "Topic", "project": "", "priority": "Core"}, {"id": 227, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Retry", "type": "Topic", "project": "", "priority": "Core"}, {"id": 228, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Bulkhead", "type": "Topic", "project": "", "priority": "Core"}, {"id": 229, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Timeout", "type": "Topic", "project": "", "priority": "Core"}, {"id": 230, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Distributed Tracing", "type": "Topic", "project": "", "priority": "Core"}, {"id": 231, "phase": "Phase 12 - Microservices", "topic": "Microservices", "subtopic": "Observability", "type": "Topic", "project": "", "priority": "Core"}, {"id": 232, "phase": "Phase 12 - Microservices", "topic": "Projects", "subtopic": "Order + Payment + Inventory Microservices", "type": "Project", "project": "Mini Microservices System", "priority": "High"}, {"id": 233, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Kafka Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 234, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Producer", "type": "Topic", "project": "", "priority": "Core"}, {"id": 235, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Consumer", "type": "Topic", "project": "", "priority": "Core"}, {"id": 236, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Topics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 237, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Partitions", "type": "Topic", "project": "", "priority": "Core"}, {"id": 238, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Offsets", "type": "Topic", "project": "", "priority": "Core"}, {"id": 239, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Consumer Groups", "type": "Topic", "project": "", "priority": "Core"}, {"id": 240, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Serialization", "type": "Topic", "project": "", "priority": "Core"}, {"id": 241, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Retries", "type": "Topic", "project": "", "priority": "Core"}, {"id": 242, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "DLQ", "type": "Topic", "project": "", "priority": "Core"}, {"id": 243, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Idempotent Consumers", "type": "Topic", "project": "", "priority": "Core"}, {"id": 244, "phase": "Phase 13 - Kafka", "topic": "Kafka", "subtopic": "Schema Registry Intro", "type": "Topic", "project": "", "priority": "Core"}, {"id": 245, "phase": "Phase 13 - Kafka", "topic": "Projects", "subtopic": "Event Driven Order Processing", "type": "Project", "project": "Kafka Order Processor", "priority": "High"}, {"id": 246, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Dockerfile", "type": "Topic", "project": "", "priority": "Core"}, {"id": 247, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Images", "type": "Topic", "project": "", "priority": "Core"}, {"id": 248, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Containers", "type": "Topic", "project": "", "priority": "Core"}, {"id": 249, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Docker Compose", "type": "Topic", "project": "", "priority": "Core"}, {"id": 250, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Networking", "type": "Topic", "project": "", "priority": "Core"}, {"id": 251, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Volumes", "type": "Topic", "project": "", "priority": "Core"}, {"id": 252, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Kubernetes Pods", "type": "Topic", "project": "", "priority": "Core"}, {"id": 253, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Deployments", "type": "Topic", "project": "", "priority": "Core"}, {"id": 254, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Services", "type": "Topic", "project": "", "priority": "Core"}, {"id": 255, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Ingress", "type": "Topic", "project": "", "priority": "Core"}, {"id": 256, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "ConfigMaps", "type": "Topic", "project": "", "priority": "Core"}, {"id": 257, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Secrets", "type": "Topic", "project": "", "priority": "Core"}, {"id": 258, "phase": "Phase 14 - Docker and Kubernetes", "topic": "DevOps Basics", "subtopic": "Helm Basics", "type": "Topic", "project": "", "priority": "Core"}, {"id": 259, "phase": "Phase 14 - Docker and Kubernetes", "topic": "Projects", "subtopic": "Containerize Spring Boot App", "type": "Project", "project": "Dockerized Spring Boot", "priority": "Medium"}, {"id": 260, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Scalability", "type": "Topic", "project": "", "priority": "Core"}, {"id": 261, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Load Balancing", "type": "Topic", "project": "", "priority": "Core"}, {"id": 262, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Caching with Redis", "type": "Topic", "project": "", "priority": "Core"}, {"id": 263, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Database Design", "type": "Topic", "project": "", "priority": "Core"}, {"id": 264, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Replication", "type": "Topic", "project": "", "priority": "Core"}, {"id": 265, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Sharding", "type": "Topic", "project": "", "priority": "Core"}, {"id": 266, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Event Driven Architecture", "type": "Topic", "project": "", "priority": "Core"}, {"id": 267, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "CQRS", "type": "Topic", "project": "", "priority": "Core"}, {"id": 268, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Saga", "type": "Topic", "project": "", "priority": "Core"}, {"id": 269, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "Outbox", "type": "Topic", "project": "", "priority": "Core"}, {"id": 270, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "High Availability", "type": "Topic", "project": "", "priority": "Core"}, {"id": 271, "phase": "Phase 15 - System Design", "topic": "System Design", "subtopic": "API Design", "type": "Topic", "project": "", "priority": "Core"}, {"id": 272, "phase": "Phase 15 - System Design", "topic": "Projects", "subtopic": "Design E-Commerce Backend", "type": "Project", "project": "System Design Case Study", "priority": "High"}];
+    const STORAGE_KEY = "java_mastery_progress_v1";
+    const NOTES_KEY = "java_mastery_notes_v1";
+
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    const roadmapEl = document.getElementById("roadmap");
+    const searchInput = document.getElementById("searchInput");
+    const phaseFilter = document.getElementById("phaseFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const notesBox = document.getElementById("notesBox");
+
+    notesBox.value = localStorage.getItem(NOTES_KEY) || "";
+    notesBox.addEventListener("input", () => localStorage.setItem(NOTES_KEY, notesBox.value));
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    function groupByPhaseAndTopic(items) {
+      const phases = {};
+      for (const item of items) {
+        if (!phases[item.phase]) phases[item.phase] = {};
+        if (!phases[item.phase][item.topic]) phases[item.phase][item.topic] = [];
+        phases[item.phase][item.topic].push(item);
+      }
+      return phases;
+    }
+
+    function populatePhaseFilter() {
+      const phases = [...new Set(ROADMAP.map(i => i.phase))];
+      for (const phase of phases) {
+        const option = document.createElement("option");
+        option.value = phase;
+        option.textContent = phase;
+        phaseFilter.appendChild(option);
+      }
+    }
+
+    function getFilteredItems() {
+      const search = searchInput.value.toLowerCase().trim();
+      const phase = phaseFilter.value;
+      const type = typeFilter.value;
+      const status = statusFilter.value;
+
+      return ROADMAP.filter(item => {
+        const text = `${item.phase} ${item.topic} ${item.subtopic} ${item.project}`.toLowerCase();
+        const isDone = !!progress[item.id];
+
+        if (search && !text.includes(search)) return false;
+        if (phase && item.phase !== phase) return false;
+        if (type && item.type !== type) return false;
+        if (status === "completed" && !isDone) return false;
+        if (status === "pending" && isDone) return false;
+        return true;
+      });
+    }
+
+    function updateStats() {
+      const total = ROADMAP.length;
+      const completed = ROADMAP.filter(i => progress[i.id]).length;
+      const remaining = total - completed;
+      const projects = ROADMAP.filter(i => i.type === "Project").length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("completedCount").textContent = completed;
+      document.getElementById("remainingCount").textContent = remaining;
+      document.getElementById("projectCount").textContent = projects;
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent = pct + "%";
+    }
+
+    function render() {
+      updateStats();
+      const filtered = getFilteredItems();
+      const grouped = groupByPhaseAndTopic(filtered);
+      roadmapEl.innerHTML = "";
+
+      for (const [phase, topics] of Object.entries(grouped)) {
+        const phaseItems = ROADMAP.filter(i => i.phase === phase);
+        const done = phaseItems.filter(i => progress[i.id]).length;
+        const total = phaseItems.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        const phaseEl = document.createElement("section");
+        phaseEl.className = "phase open";
+
+        const header = document.createElement("div");
+        header.className = "phase-header";
+        header.innerHTML = `<div><div class="phase-title">${phase}</div><div class="phase-meta">${done} / ${total} completed</div></div><div class="phase-meta">${pct}%</div>`;
+        header.addEventListener("click", () => phaseEl.classList.toggle("open"));
+
+        const body = document.createElement("div");
+        body.className = "phase-body";
+
+        for (const [topic, tasks] of Object.entries(topics)) {
+          const topicEl = document.createElement("div");
+          topicEl.className = "topic";
+          const title = document.createElement("div");
+          title.className = "topic-title";
+          title.textContent = topic;
+          topicEl.appendChild(title);
+
+          for (const item of tasks) {
+            const row = document.createElement("div");
+            row.className = "task" + (progress[item.id] ? " completed" : "");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = !!progress[item.id];
+            checkbox.addEventListener("change", () => {
+              if (checkbox.checked) progress[item.id] = true;
+              else delete progress[item.id];
+              saveProgress();
+              render();
+            });
+
+            const label = document.createElement("div");
+            label.className = "task-title";
+            label.innerHTML = `<strong>${item.subtopic}</strong>${item.project ? `<br><span class="small">Project: ${item.project}</span>` : ""}`;
+
+            const typeBadge = document.createElement("div");
+            typeBadge.className = "badge " + (item.type === "Project" ? "type-project" : "");
+            typeBadge.textContent = item.type;
+
+            const priorityBadge = document.createElement("div");
+            const p = item.priority.toLowerCase();
+            priorityBadge.className = "badge priority-" + p;
+            priorityBadge.textContent = item.priority;
+
+            row.appendChild(checkbox);
+            row.appendChild(label);
+            row.appendChild(typeBadge);
+            row.appendChild(priorityBadge);
+            topicEl.appendChild(row);
+          }
+          body.appendChild(topicEl);
+        }
+
+        phaseEl.appendChild(header);
+        phaseEl.appendChild(body);
+        roadmapEl.appendChild(phaseEl);
+      }
+    }
+
+    document.querySelectorAll("#searchInput, #phaseFilter, #typeFilter, #statusFilter").forEach(el => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    document.getElementById("expandAll").addEventListener("click", () => {
+      document.querySelectorAll(".phase").forEach(p => p.classList.add("open"));
+    });
+
+    document.getElementById("collapseAll").addEventListener("click", () => {
+      document.querySelectorAll(".phase").forEach(p => p.classList.remove("open"));
+    });
+
+    document.getElementById("resetProgress").addEventListener("click", () => {
+      if (confirm("Reset all progress?")) {
+        progress = {};
+        saveProgress();
+        render();
+      }
+    });
+
+    document.getElementById("exportProgress").addEventListener("click", () => {
+      const completed = ROADMAP.filter(i => progress[i.id]).map(i => i.subtopic);
+      const blob = new Blob([JSON.stringify({completed, notes: notesBox.value}, null, 2)], {type: "application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "java-mastery-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    populatePhaseFilter();
+    render();
+  </script>
+</body>
+</html>
